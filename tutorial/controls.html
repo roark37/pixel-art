@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect the controls and render the grid | Pixel Art Maker tutorial</title><style>
+<title>Render cells and select tools | Pixel Art Maker</title><style>
 *{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
 body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
 header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
@@ -9,32 +9,24 @@ a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em
 pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
 li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
 summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
-<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
-<main><h1>Connect the controls and render the grid</h1>
-<p>Open <code>src/main.ts</code>. When the page loads, the lines at the top run immediately. They import the engine and color helper, find elements in the page, and create the first empty grid. Later lines register functions that run when the user does something.</p>
-<h2>Connect TypeScript to the HTML</h2>
-<pre><code>const canvas = document.querySelector&lt;HTMLCanvasElement&gt;(&quot;#drawing&quot;)!;
-const cursorBlock = document.querySelector&lt;HTMLElement&gt;(&quot;#cursor-block&quot;)!;
-const context = canvas.getContext(&quot;2d&quot;)!;
-const colorInput = document.querySelector&lt;HTMLInputElement&gt;(&quot;#color&quot;)!;
-const toolButtons = document.querySelectorAll&lt;HTMLButtonElement&gt;(&quot;button[aria-pressed]&quot;);
-const grid = createCanvas(canvas.width);
-let selectedTool = &quot;pencil&quot;;
-let selectedColor = hexToRgb(colorInput.value);</code></pre>
-<p>The browser represents the HTML as objects called the DOM. <code>querySelector("#drawing")</code> finds the element with that ID. <code>&lt;HTMLCanvasElement&gt;</code> tells TypeScript which kind of element to expect. The final <code>!</code> says the author expects a match. If you change an ID in the HTML, its selector here needs to match too.</p>
-<p><code>getContext("2d")</code> gives the page its drawing tools. The grid uses <code>const</code> because it keeps referring to the same array, even as cells change. The selected tool and color use <code>let</code> because their values are reassigned.</p>
-<h2>Choose a color and a tool</h2>
-<p>The <code>input</code> event runs when the chosen color changes. The helper in <code>src/utils.ts</code> turns the picker’s hexadecimal text into an RGB color string.</p>
-<pre><code>export function hexToRgb(hex: string): string {
+<body><header>Pixel Art Maker · <a href="index.html">Build plan</a> · Step 5 of 8</header>
+<main><h1>Render cells and select tools</h1><p>Connect the model to the page. Start with the color picker. It gives you text such as <code>#ff8000</code>. Take two digits per channel, read them as base 16, and put the numbers into a CSS color string.</p><h3>Create <code>src/utils.ts</code></h3><pre data-file="src/utils.ts" data-action="Create"><code>// A color input gives us six hexadecimal digits, two per color channel.
+export function hexToRgb(hex: string): string {
   const red = parseInt(hex.slice(1, 3), 16);
   const green = parseInt(hex.slice(3, 5), 16);
   const blue = parseInt(hex.slice(5, 7), 16);
   return `rgb(${red}, ${green}, ${blue})`;
-}</code></pre>
-<p>For <code>#ff8000</code>, <code>slice(1, 3)</code> takes characters 1 and 2, giving <code>ff</code>. The next two slices give <code>80</code> and <code>00</code>. <code>parseInt</code> reads each pair in base 16, producing 255, 128, and 0. The backticks and <code>${…}</code> insert those numbers into <code>rgb(255, 128, 0)</code>. The handler stores that color for drawing and sets the CSS variable <code>--swatch</code> so the dot changes too.</p>
-<p>Each drawing tool gets a <code>click</code> listener. Clicking Eraser, for example, copies the button ID <code>"eraser"</code> into <code>selectedTool</code>, hides the previous hover block, and sets <code>aria-pressed</code> to true on the selected button. The next canvas press will use that tool.</p>
-<h2>Show what the grid contains</h2>
-<pre><code>function render() {
+}</code></pre><p>For that example, <code>ff</code>, <code>80</code> and <code>00</code> become 255, 128 and 0. The backticks and <code>${…}</code> insert these numbers into the result.</p><h3>Replace <code>src/main.ts</code></h3><pre data-file="src/main.ts" data-action="Replace"><code>import { clearCanvas, createCanvas, paintCell } from &quot;./engine&quot;;
+import { hexToRgb } from &quot;./utils&quot;;
+
+const canvas = document.querySelector&lt;HTMLCanvasElement&gt;(&quot;#drawing&quot;)!;
+const cursorBlock = document.querySelector&lt;HTMLElement&gt;(&quot;#cursor-block&quot;)!;
+const context = canvas.getContext(&quot;2d&quot;)!;
+const colorInput = document.querySelector&lt;HTMLInputElement&gt;(&quot;#color&quot;)!;
+const toolButtons = document.querySelectorAll&lt;HTMLButtonElement&gt;(&quot;#tools button&quot;);
+const grid = createCanvas(canvas.width);
+let selectedTool = &quot;pencil&quot;;</code></pre><p>Imports bring functions from nearby files into this module. <code>querySelector&lt;HTMLCanvasElement&gt;</code> tells TypeScript which kind of DOM element you expect. The trailing <code>!</code> tells the checker you expect a match. A misspelled ID can still fail in the browser. <code>const grid</code> always points to the same array. <code>let selectedTool</code> can take a new value.</p><h3>Append to <code>src/main.ts</code></h3><pre data-file="src/main.ts" data-action="Append to"><code>// The checkerboard is a CSS background. Empty pixels stay transparent in the PNG.
+function render() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   grid.forEach((row, y) =&gt; {
     row.forEach((color, x) =&gt; {
@@ -44,6 +36,12 @@ let selectedColor = hexToRgb(colorInput.value);</code></pre>
       }
     });
   });
-}</code></pre>
-<p><code>clearRect</code> wipes the old image. Each <code>forEach</code> visits the items in an array. The outer loop gives us a row and its index <code>y</code>. The inner loop gives us a color and its index <code>x</code>. For a colored cell, the context sets the brush color and draws a rectangle one image pixel wide and high. Empty cells stay transparent after the wipe.</p>
-<aside><strong>Check your understanding</strong><p>The model stores a red cell at grid[1][0]. Which rectangle does render draw?</p><details><summary>Show answer</summary><p>It calls fillRect(0, 1, 1, 1). Canvas takes horizontal x first, so column 0 comes before row 1.</p></details></aside></main><footer><a href="view.html">← Build the page around a 16 × 16 canvas</a><a href="drawing.html">Follow the pointer from hover to download →</a></footer></body></html>
+}</code></pre><p>Clear the old bitmap before drawing the new state. The outer loop gives the row number (y), the inner loop the column (x). For <code>grid[1][0]</code>, the canvas call is <code>fillRect(0, 1, 1, 1)</code>. An empty cell stays transparent after the wipe.</p><h3>Append to <code>src/main.ts</code></h3><pre data-file="src/main.ts" data-action="Append to"><code>for (const button of toolButtons) {
+  button.addEventListener(&quot;click&quot;, () =&gt; {
+    selectedTool = button.id;
+    cursorBlock.hidden = true;
+    for (const tool of toolButtons) {
+      tool.classList.toggle(&quot;selected&quot;, tool === button);
+    }
+  });
+}</code></pre><aside><strong>Checkpoint</strong><p>Click the eraser and then the pencil. The gray selection should follow your clicks. To test rendering, temporarily add <code>paintCell(grid, 1, 0, "red");</code> and <code>render();</code> at the end, one per line. Save and check the leftmost cell of the second row. Remove those two lines and save before continuing.</p></aside></main><footer><a href="view.html">4. Build the canvas and toolbar</a> <a href="drawing.html">6. Draw, erase and fill</a></footer></body></html>

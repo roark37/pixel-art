@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Store a drawing in TypeScript | Pixel Art Maker tutorial</title><style>
+<title>Store a drawing in memory | Pixel Art Maker</title><style>
 *{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
 body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
 header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
@@ -9,23 +9,17 @@ a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em
 pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
 li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
 summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
-<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
-<main><h1>Store a drawing in TypeScript</h1>
-<p>Open <code>src/engine.ts</code>. You can understand this entire file with a pencil and a piece of squared paper. Draw a two-by-two square and number both the rows and the columns starting at zero.</p>
-<h2>Give the drawing a type</h2>
-<pre><code>export type Grid = (string | null)[][];</code></pre>
-<p>Read this from the inside out. A single cell can hold a <code>string</code> such as <code>"red"</code>, or <code>null</code>, meaning transparent. The vertical bar means “or.” One pair of square brackets makes an array of cells. The second pair makes an array of rows. <code>type Grid</code> gives that shape a name, and <code>export</code> lets other files import it.</p>
-<h2>Create the rows</h2>
-<pre><code>export function createCanvas(size: number): Grid {
+<body><header>Pixel Art Maker · <a href="index.html">Build plan</a> · Step 3 of 8</header>
+<main><h1>Store a drawing in memory</h1><p>Think of a drawing as rows of cells. A cell holds a CSS color string or <code>null</code> for transparency. Try a 2 × 2 grid on paper first. Coloring the bottom-left cell means changing row 1, column 0, since array indices begin at zero.</p><h3>Create <code>src/engine.ts</code></h3><pre data-file="src/engine.ts" data-action="Create"><code>// Each row contains one entry per pixel. Empty pixels are transparent.
+export type Grid = (string | null)[][];
+
+export function createCanvas(size: number): Grid {
   const grid: Grid = [];
   for (let row = 0; row &lt; size; row++) {
     grid.push(Array(size).fill(null));
   }
   return grid;
-}</code></pre>
-<p><code>size: number</code> tells TypeScript what the function accepts. <code>: Grid</code> after the parentheses tells it what the function returns. For <code>createCanvas(2)</code>, the loop runs twice. Each trip builds a fresh row of two empty cells and appends it with <code>push</code>. Having separate rows lets you edit the bottom row independently of the top one.</p>
-<h2>Change one cell, then a whole grid</h2>
-<pre><code>export function paintCell(grid: Grid, row: number, column: number, color: string | null) {
+}</code></pre><p>The vertical bar means “or.” The first <code>[]</code> collects cells into a row and the second collects rows into a grid. <code>createCanvas(size: number): Grid</code> takes a number and returns that grid. Each loop makes a fresh row, so editing the bottom row leaves the top row alone. <code>export</code> makes the name available to other modules.</p><h3>Append to <code>src/engine.ts</code></h3><pre data-file="src/engine.ts" data-action="Append to"><code>export function paintCell(grid: Grid, row: number, column: number, color: string | null) {
   grid[row][column] = color;
 }
 
@@ -33,10 +27,4 @@ export function clearCanvas(grid: Grid, color: string | null = null) {
   for (const row of grid) {
     row.fill(color);
   }
-}</code></pre>
-<p><code>grid[row][column]</code> first picks a row, then a cell within that row. Both functions change the grid they receive. A caller can keep using the same grid afterward. The <code>= null</code> in <code>clearCanvas</code> supplies a default value when the caller omits the color.</p>
-<pre><code>const grid = createCanvas(2);
-paintCell(grid, 1, 0, &quot;red&quot;);  // [[null, null], [&quot;red&quot;, null]]
-paintCell(grid, 1, 0, null);   // Erase the bottom-left cell.
-clearCanvas(grid, &quot;blue&quot;);     // Fill both rows with blue.
-clearCanvas(grid);             // Both rows are transparent again.</code></pre><aside><strong>Check your understanding</strong><p>What would change if the first paint call used row 0 and column 1?</p><details><summary>Show answer</summary><p>The red cell would appear in the top-right corner.</p></details></aside></main><footer><a href="index.html">← How the pieces fit together</a><a href="view.html">Build the page around a 16 × 16 canvas →</a></footer></body></html>
+}</code></pre><p>Pencil and Eraser both change one cell. Passing a string paints it and passing <code>null</code> erases it. Paint and Clear both visit every row. Omitting the color uses the default value <code>null</code>. All three functions work independently of the browser.</p><aside><strong>Checkpoint</strong><p>Run <code>npm run check</code> in the second terminal. It should exit without errors. Trace <code>paintCell(createCanvas(2), 1, 0, "red")</code> on paper. The two rows should read <code>[null, null]</code> and <code>["red", null]</code>. Step 8 will check this with an automated test.</p></aside></main><footer><a href="setup.html">2. Run your first TypeScript page</a> <a href="view.html">4. Build the canvas and toolbar</a></footer></body></html>

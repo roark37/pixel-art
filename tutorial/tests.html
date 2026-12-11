@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check your drawing and understand the project tools | Pixel Art Maker tutorial</title><style>
+<title>Test and build the finished app | Pixel Art Maker</title><style>
 *{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
 body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
 header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
@@ -9,23 +9,55 @@ a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em
 pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
 li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
 summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
-<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
-<main><h1>Check your drawing and understand the project tools</h1>
-<p>Open <code>src/engine.test.ts</code>. A unit test checks a small piece of code in isolation. Here the tests call the engine directly. That makes it possible to check what a pencil stroke does without opening a browser.</p>
-<h2>Read a test like a small drawing exercise</h2>
-<pre><code>test(&quot;pencil changes only the chosen cell&quot;, () =&gt; {
+<body><header>Pixel Art Maker · <a href="index.html">Build plan</a> · Step 8 of 8</header>
+<main><h1>Test and build the finished app</h1><p>Use small grids to check the model. Each test arranges a drawing, performs an action, then compares both rows with their expected contents. <code>() =&gt; { … }</code> is a function Vitest calls for one test.</p><h3>Create <code>src/engine.test.ts</code></h3><pre data-file="src/engine.test.ts" data-action="Create"><code>import { expect, test } from &quot;vitest&quot;;
+import { clearCanvas, createCanvas, paintCell } from &quot;./engine&quot;;
+
+test(&quot;pencil changes only the chosen cell&quot;, () =&gt; {
   const grid = createCanvas(2);
   paintCell(grid, 1, 0, &quot;red&quot;);
   expect(grid).toEqual([[null, null], [&quot;red&quot;, null]]);
-});</code></pre>
-<p>The first line names the behavior. The <code>() =&gt; { … }</code> is the function Vitest runs for this test. Inside it, three lines set up a tiny grid, perform one action, and compare the result with the expected rows. <code>toEqual</code> compares the contents, including the position of every cell.</p>
-<p>The next three tests check that erasing affects just one cell, filling replaces old colors and empty cells alike, and clearing restores transparency throughout the grid. Run <code>npm test</code> from the project folder. You should see four passing tests.</p>
-<h2>Check the parts that need a browser</h2>
-<p>With the app running, choose a color and hover over a gray square. Watch the white highlight move away when you move the mouse. Click and drag to draw a short line, then erase its middle cell. The checkerboard should show through the gap. Select Paint and click the canvas to fill it. Cancel a clear, download the filled image, then confirm a clear. These actions exercise the event handlers and the view as well as the model.</p>
-<h2>What the remaining files do</h2>
-<dl><dt>package.json</dt><dd>Lists the development tools and names the terminal commands. <code>npm run dev</code> starts Vite on port 4260. <code>npm run check</code> checks TypeScript. <code>npm run build</code> checks types and uses Vite to produce the browser files in <code>dist/</code>. After a build, <code>npm run preview</code> serves those files locally.</dd>
-<dt>package-lock.json</dt><dd>Records the exact dependency versions used for installation. The installed packages live in <code>node_modules/</code>.</dd>
-<dt>tsconfig.json</dt><dd>Sets TypeScript’s checking rules. <code>strict</code> catches mistakes such as using a possibly missing value. The DOM libraries describe browser objects like canvas elements. <code>noEmit</code> lets TypeScript check the source while Vite handles the browser output.</dd>
-<dt>.devcontainer/devcontainer.json</dt><dd>Configures the course’s development container with Node 22 and forwards port 4260 so you can reach the app from your browser.</dd>
-<dt>.gitignore</dt><dd>Tells Git to skip the installed dependencies and the generated build folder. Your editable app files live at the project root and in <code>src/</code>.</dd></dl>
-<aside><strong>Check your understanding</strong><p>If the engine tests pass but hovering paints a cell, where would you look first?</p><details><summary>Show answer</summary><p>Start with the pointermove listener in src/main.ts. Hovering should call showCursor. Painting should require a captured pointer with the main button held. The engine tests cannot tell which browser event called paintCell.</p></details></aside></main><footer><a href="drawing.html">← Follow the pointer from hover to download</a><a href="index.html">Back to overview</a></footer></body></html>
+});
+
+test(&quot;eraser makes one painted cell transparent&quot;, () =&gt; {
+  const grid = createCanvas(2);
+  clearCanvas(grid, &quot;red&quot;);
+  paintCell(grid, 0, 1, null);
+  expect(grid).toEqual([[&quot;red&quot;, null], [&quot;red&quot;, &quot;red&quot;]]);
+});
+
+test(&quot;paint fills both empty and previously painted cells&quot;, () =&gt; {
+  const grid = createCanvas(2);
+  paintCell(grid, 0, 1, &quot;red&quot;);
+  clearCanvas(grid, &quot;blue&quot;);
+  expect(grid).toEqual([[&quot;blue&quot;, &quot;blue&quot;], [&quot;blue&quot;, &quot;blue&quot;]]);
+});
+
+test(&quot;clear restores transparency to the entire canvas&quot;, () =&gt; {
+  const grid = createCanvas(2);
+  clearCanvas(grid, &quot;blue&quot;);
+  clearCanvas(grid);
+  expect(grid).toEqual([[null, null], [null, null]]);
+});</code></pre><h2>Run the checks in the container</h2><pre><code>npm test
+npm run build</code></pre><p>Expect four passing tests. The build first runs the TypeScript checker, then Vite writes the browser-ready HTML, JavaScript and CSS into <code>dist/</code>. If a test fails, compare the reported rows and columns with the example. If the build reports a type error, open the filename and line it prints.</p>
+<h2>Serve the finished build</h2><p>In the terminal running Vite, press Ctrl+C to release port 4260. In that same container terminal run the following command. The extra arguments tell preview to use the port you already forwarded.</p><pre><code>npm run preview -- --host 0.0.0.0 --port 4260 --strictPort</code></pre><aside><strong>Checkpoint</strong><p>Open or refresh the forwarded browser address. Replay the demo actions on this built copy. Check tool selection, hover, a continuous pencil stroke, erasing, a whole-canvas fill, both clear choices and a transparent 16 × 16 download. If tests pass but a click changes the wrong square, check the coordinate conversion in step 6 and the row/column order in step 5.</p></aside><h2>Deploy the course version on Vercel</h2>
+<p>The assignment awards 85 points for the drawing tools and 15 for a live deployment. Compare your build with the <a href="https://comp426-25f.github.io/assignments/a02-pixel-art-maker">A02 rubric</a> and the <a href="https://www.youtube.com/watch?v=tcfl6eL_8pw">course demo</a>.</p>
+<ol><li>Save and commit your source files, configuration and lockfile to Git, then push them to your GitHub repository. For a class submission, push to your Classroom repository and create the personal deployment fork specified by the course. For an independent rebuild, use your own repository.</li>
+<li>Sign in to Vercel, choose <strong>Add New → Project</strong> and import the repository you want to deploy. Choose the folder containing <code>package.json</code> as the root. Select the <strong>Vite</strong> preset, use <code>npm run build</code> as the build command and <code>dist</code> as the output directory.</li>
+<li>Name the project <code>a02-pixel-art-maker-yourname</code>, replacing <code>yourname</code> with your identifier. Deploy, then open the production URL in a private browser window and repeat the drawing checks above.</li>
+<li>For the course screenshot, open Developer Tools → Network, reload the deployed page, select the generated <code>index-&lt;hash&gt;.js</code> request and capture its Preview or Response. The rubric and Deployment section specify the pixel-art-maker URL. The Submission paragraph uses a conflicting calculator name, so confirm with course staff if submitting for credit.</li></ol>
+<h2>Your finished workspace</h2><pre><code>pixel-art-maker/
+  .devcontainer/devcontainer.json
+  .gitignore
+  package.json
+  package-lock.json       generated by npm install
+  tsconfig.json
+  index.html
+  styles.css
+  src/
+    main.ts
+    engine.ts
+    utils.ts
+    engine.test.ts
+  node_modules/           installed tools
+  dist/                   production build</code></pre><p>Press Ctrl+C to stop preview. To continue editing later, reopen the folder in the dev container and run <code>npm run dev</code>. The image supplies Node and npm, the lockfile lets npm restore the project tools, and the mounted source files hold your work.</p></main><footer><a href="export.html">7. Clear and download the drawing</a> <a href="index.html">Back to build plan</a></footer></body></html>
