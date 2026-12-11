@@ -7,34 +7,32 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main aria-label="Pixel Art Maker">
+  <main>
     <div class="toolbar">
-      <label class="group color-button" title="Choose color">
-        <input type="color" id="color" aria-label="Choose color" value="#000000">
-      </label>
-      <div class="group" aria-label="Drawing tools" role="group">
-        <button id="pencil" aria-label="Pencil" title="Pencil" aria-pressed="true">
+      <input type="color" id="color" title="Choose color">
+      <div class="group" id="tools">
+        <button id="pencil" title="Pencil" class="selected">
           <svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13-4-4L4 16z M14 6l4 4"/></svg>
         </button>
-        <button id="paint" aria-label="Paint" title="Paint" aria-pressed="false">
+        <button id="paint" title="Paint">
           <svg viewBox="0 0 24 24"><path d="m5 3 11 11 M10 5l9 9-8 7-9-9z"/><path fill="currentColor" d="M3 13h15l-7 7z M21 16s-3 4-1 5q3 2 3-1z"/></svg>
         </button>
-        <button id="eraser" aria-label="Eraser" title="Eraser" aria-pressed="false">
+        <button id="eraser" title="Eraser">
           <svg viewBox="0 0 24 24"><path d="m3 15 11-12 7 7-10 11H8z M14 21h7"/></svg>
         </button>
       </div>
-      <div class="group" aria-label="Canvas actions" role="group">
-        <button id="clear" aria-label="Clear canvas" title="Clear canvas">
+      <div class="group">
+        <button id="clear" title="Clear canvas">
           <svg viewBox="0 0 24 24"><path d="M4 5h16 M9 3h6 M6 5v16h12V5 M9 10l6 6 M15 10l-6 6"/></svg>
         </button>
-        <button id="download" aria-label="Download image" title="Download image">
+        <button id="download" title="Download image">
           <svg viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"/></svg>
         </button>
       </div>
     </div>
     <div class="drawing-area">
-      <canvas id="drawing" width="16" height="16" aria-label="16 by 16 drawing canvas"></canvas>
-      <span id="cursor-block" aria-hidden="true" hidden></span>
+      <canvas id="drawing" width="16" height="16"></canvas>
+      <span id="cursor-block" hidden></span>
     </div>
   </main>
   <script type="module" src="./src/main.ts"></script>

@@ -3,7 +3,6 @@
 body {
   margin: 0;
   background: #e1e1e1;
-  font-family: system-ui, sans-serif;
 }
 
 main {
@@ -26,12 +25,11 @@ main {
   gap: 6px;
 }
 
-button, .color-button {
+button, #color {
   width: 46px;
   height: 46px;
   display: grid;
   place-items: center;
-  position: relative;
   border: 0;
   border-radius: 50%;
   background: white;
@@ -39,7 +37,7 @@ button, .color-button {
   cursor: pointer;
 }
 
-button[aria-pressed="true"] { background: #eee; }
+button.selected { background: #eee; }
 svg {
   width: 21px;
   fill: none;
@@ -49,25 +47,11 @@ svg {
   stroke-linecap: round;
 }
 
-.color-button::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--swatch, black);
-  border: 1px solid #0002;
-}
-
-input[type="color"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.color-button:focus-within { outline: 2px solid royalblue; }
+/* The color input displays its own selected color. */
+#color { padding: 14px; }
+#color::-webkit-color-swatch-wrapper { padding: 0; }
+#color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+#color::-moz-color-swatch { border: 0; border-radius: 50%; }
 
 .drawing-area {
   position: relative;

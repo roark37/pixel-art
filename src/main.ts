@@ -5,10 +5,9 @@ const canvas = document.querySelector<HTMLCanvasElement>("#drawing")!;
 const cursorBlock = document.querySelector<HTMLElement>("#cursor-block")!;
 const context = canvas.getContext("2d")!;
 const colorInput = document.querySelector<HTMLInputElement>("#color")!;
-const toolButtons = document.querySelectorAll<HTMLButtonElement>("button[aria-pressed]");
+const toolButtons = document.querySelectorAll<HTMLButtonElement>("#tools button");
 const grid = createCanvas(canvas.width);
 let selectedTool = "pencil";
-let selectedColor = hexToRgb(colorInput.value);
 
 // The checkerboard is a CSS background. Empty pixels stay transparent in the PNG.
 function render() {
@@ -23,17 +22,12 @@ function render() {
   });
 }
 
-colorInput.addEventListener("input", () => {
-  selectedColor = hexToRgb(colorInput.value);
-  colorInput.parentElement!.style.setProperty("--swatch", selectedColor);
-});
-
 for (const button of toolButtons) {
   button.addEventListener("click", () => {
     selectedTool = button.id;
     cursorBlock.hidden = true;
     for (const tool of toolButtons) {
-      tool.setAttribute("aria-pressed", String(tool === button));
+      tool.classList.toggle("selected", tool === button);
     }
   });
 }
@@ -53,11 +47,13 @@ function cellAt(event: PointerEvent): Cell | null {
 
 // The hover block sits above the canvas, so it never changes the saved drawing.
 function showCursor(cell: Cell | null) {
-  cursorBlock.hidden = cell === null || selectedTool === "paint";
-  if (cell !== null && !cursorBlock.hidden) {
-    cursorBlock.style.left = (cell.column / canvas.width) * 100 + "%";
-    cursorBlock.style.top = (cell.row / canvas.height) * 100 + "%";
+  if (cell === null || selectedTool === "paint") {
+    cursorBlock.hidden = true;
+    return;
   }
+  cursorBlock.hidden = false;
+  cursorBlock.style.left = (cell.column / canvas.width) * 100 + "%";
+  cursorBlock.style.top = (cell.row / canvas.height) * 100 + "%";
 }
 
 function drawStroke(cell: Cell | null) {
@@ -66,7 +62,7 @@ function drawStroke(cell: Cell | null) {
     return;
   }
 
-  const color = selectedTool === "eraser" ? null : selectedColor;
+  const color = selectedTool === "eraser" ? null : hexToRgb(colorInput.value);
   const start = previous ?? cell;
   const rows = cell.row - start.row;
   const columns = cell.column - start.column;
@@ -84,7 +80,7 @@ function drawStroke(cell: Cell | null) {
 canvas.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
   if (selectedTool === "paint") {
-    clearCanvas(grid, selectedColor);
+    clearCanvas(grid, hexToRgb(colorInput.value));
     render();
     return;
   }
