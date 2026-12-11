@@ -1,0 +1,5 @@
+{
+  "name": "Pixel Art Maker",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [4260]
+}

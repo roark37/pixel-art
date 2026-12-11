@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build the page around a 16 × 16 canvas | Pixel Art Maker tutorial</title><style>
+*{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
+body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
+h1,h2{font-family:Georgia,serif;line-height:1.18;color:#173f37}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.6rem;margin:2.2rem 0 .6rem}
+a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em/1.5 ui-monospace,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
+li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
+summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
+<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
+<main><h1>Build the page around a 16 × 16 canvas</h1>
+<p>Open the project’s <code>index.html</code> beside <code>styles.css</code>. Find the toolbar and then the <code>drawing-area</code> beneath it. The most important detail is that the drawing has two sizes.</p>
+<h2>One image pixel becomes one visible square</h2>
+<pre><code>    &lt;div class=&quot;drawing-area&quot;&gt;
+      &lt;canvas id=&quot;drawing&quot; width=&quot;16&quot; height=&quot;16&quot; aria-label=&quot;16 by 16 drawing canvas&quot;&gt;&lt;/canvas&gt;
+      &lt;span id=&quot;cursor-block&quot; aria-hidden=&quot;true&quot; hidden&gt;&lt;/span&gt;
+    &lt;/div&gt;</code></pre>
+<p>The canvas attributes give the image 16 columns and 16 rows. CSS makes the canvas as wide as its container. On a 640-pixel-wide display area, each image pixel occupies a 40-pixel-wide square. <code>image-rendering: pixelated</code> keeps the edges sharp. The container uses <code>min(640px, 100%, 80vh)</code> so the drawing also fits smaller windows.</p>
+<h2>Read the drawing area from back to front</h2>
+<ol><li><strong>Checkerboard.</strong> A CSS gradient behind the canvas pixels repeats every 12.5% of its width and height. Each tile spans two cells in each direction. You see the pattern wherever the drawing is transparent.</li>
+<li><strong>Artwork.</strong> The canvas holds the colored pixels that <code>render()</code> draws. These are the pixels saved to the image.</li>
+<li><strong>Hover block.</strong> The empty <code>span</code> sits above the canvas. CSS gives it a translucent white background and makes it 6.25% wide and tall, exactly one sixteenth. Its parent uses <code>position: relative</code> so the block’s position is measured from the drawing area. <code>pointer-events: none</code> lets the pointer reach the canvas underneath.</li></ol>
+<h2>Find the controls in the HTML</h2>
+<p>The color input opens the browser’s color picker. CSS stretches the transparent input over the round button. A <code>::before</code> pseudo-element draws the visible color dot. Each tool button has an <code>id</code> that matches its tool name and an <code>aria-pressed</code> attribute that records whether it is selected. CSS uses that attribute to tint the active tool. The little SVG paths draw the icons, and <code>aria-label</code> gives each button a readable name.</p>
+<p>At the bottom, the script tag points to <code>./src/main.ts</code>. Its <code>type="module"</code> allows the entry file to import functions from other files. When you open the app through Vite, the browser receives JavaScript.</p></main><footer><a href="engine.html">← Store a drawing in TypeScript</a><a href="controls.html">Connect the controls and render the grid →</a></footer></body></html>

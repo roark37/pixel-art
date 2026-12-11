@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check your drawing and understand the project tools | Pixel Art Maker tutorial</title><style>
+*{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
+body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
+h1,h2{font-family:Georgia,serif;line-height:1.18;color:#173f37}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.6rem;margin:2.2rem 0 .6rem}
+a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em/1.5 ui-monospace,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
+li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
+summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
+<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
+<main><h1>Check your drawing and understand the project tools</h1>
+<p>Open <code>src/engine.test.ts</code>. A unit test checks a small piece of code in isolation. Here the tests call the engine directly. That makes it possible to check what a pencil stroke does without opening a browser.</p>
+<h2>Read a test like a small drawing exercise</h2>
+<pre><code>test(&quot;pencil changes only the chosen cell&quot;, () =&gt; {
+  const grid = createCanvas(2);
+  paintCell(grid, 1, 0, &quot;red&quot;);
+  expect(grid).toEqual([[null, null], [&quot;red&quot;, null]]);
+});</code></pre>
+<p>The first line names the behavior. The <code>() =&gt; { … }</code> is the function Vitest runs for this test. Inside it, three lines set up a tiny grid, perform one action, and compare the result with the expected rows. <code>toEqual</code> compares the contents, including the position of every cell.</p>
+<p>The next three tests check that erasing affects just one cell, filling replaces old colors and empty cells alike, and clearing restores transparency throughout the grid. Run <code>npm test</code> from the project folder. You should see four passing tests.</p>
+<h2>Check the parts that need a browser</h2>
+<p>With the app running, choose a color and hover over a gray square. Watch the white highlight move away when you move the mouse. Click and drag to draw a short line, then erase its middle cell. The checkerboard should show through the gap. Select Paint and click the canvas to fill it. Cancel a clear, download the filled image, then confirm a clear. These actions exercise the event handlers and the view as well as the model.</p>
+<h2>What the remaining files do</h2>
+<dl><dt>package.json</dt><dd>Lists the development tools and names the terminal commands. <code>npm run dev</code> starts Vite on port 4260. <code>npm run check</code> checks TypeScript. <code>npm run build</code> checks types and uses Vite to produce the browser files in <code>dist/</code>. After a build, <code>npm run preview</code> serves those files locally.</dd>
+<dt>package-lock.json</dt><dd>Records the exact dependency versions used for installation. The installed packages live in <code>node_modules/</code>.</dd>
+<dt>tsconfig.json</dt><dd>Sets TypeScript’s checking rules. <code>strict</code> catches mistakes such as using a possibly missing value. The DOM libraries describe browser objects like canvas elements. <code>noEmit</code> lets TypeScript check the source while Vite handles the browser output.</dd>
+<dt>.devcontainer/devcontainer.json</dt><dd>Configures the course’s development container with Node 22 and forwards port 4260 so you can reach the app from your browser.</dd>
+<dt>.gitignore</dt><dd>Tells Git to skip the installed dependencies and the generated build folder. Your editable app files live at the project root and in <code>src/</code>.</dd></dl>
+<aside><strong>Check your understanding</strong><p>If the engine tests pass but hovering paints a cell, where would you look first?</p><details><summary>Show answer</summary><p>Start with the pointermove listener in src/main.ts. Hovering should call showCursor. Painting should require a captured pointer with the main button held. The engine tests cannot tell which browser event called paintCell.</p></details></aside></main><footer><a href="drawing.html">← Follow the pointer from hover to download</a><a href="index.html">Back to overview</a></footer></body></html>

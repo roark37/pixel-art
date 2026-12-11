@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the pointer from hover to download | Pixel Art Maker tutorial</title><style>
+*{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
+body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
+h1,h2{font-family:Georgia,serif;line-height:1.18;color:#173f37}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.6rem;margin:2.2rem 0 .6rem}
+a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em/1.5 ui-monospace,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
+li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
+summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
+<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
+<main><h1>Follow the pointer from hover to download</h1>
+<p>Stay in <code>src/main.ts</code> and find <code>type Cell</code>. A <code>Cell</code> is an object with a row and column. The variable <code>previous</code> remembers the last cell of a stroke. It starts as <code>null</code>.</p>
+<h2>Translate the mouse position</h2>
+<pre><code>function cellAt(event: PointerEvent): Cell | null {
+  const bounds = canvas.getBoundingClientRect();
+  const column = Math.floor((event.clientX - bounds.left) / bounds.width * canvas.width);
+  const row = Math.floor((event.clientY - bounds.top) / bounds.height * canvas.height);
+  if (row &lt; 0 || row &gt;= canvas.height || column &lt; 0 || column &gt;= canvas.width) {
+    return null;
+  }
+  return { row, column };
+}</code></pre>
+<p>Suppose the canvas starts 100 pixels from the left of the window and is 640 pixels wide. At <code>clientX = 190</code>, the pointer is 90 pixels into the canvas. The calculation <code>90 / 640 × 16 = 2.25</code> puts it in column 2, the third column. <code>Math.floor</code> rounds down. The vertical calculation finds the row the same way. Positions outside the canvas return <code>null</code>.</p>
+<h2>Move without pressing</h2>
+<p>For a mouse, <code>pointerenter</code> and <code>pointermove</code> call <code>showCursor</code>. In column 2 and row 1 it sets the block’s left edge to 12.5% and its top to 6.25%. Moving changes the position of the white overlay. The grid keeps its colors. The handler hides the block outside the canvas or when Paint is selected. Touch input skips the hover preview.</p>
+<h2>Press and drag</h2>
+<ol><li><code>pointerdown</code> starts with a guard that accepts the primary pointer’s main button. With Pencil or Eraser selected, it resets <code>previous</code>, captures the pointer, and calls <code>drawStroke(cellAt(event))</code>. Capture lets the canvas continue receiving drag events as the pointer moves beyond its edge.</li>
+<li><code>drawStroke</code> picks the selected color for Pencil or <code>null</code> for Eraser. The expression <code>previous ?? cell</code> means “use the previous cell if there is one, otherwise start here.” On the first click the start and end are the same. The loop still runs once and paints that cell.</li>
+<li>During a drag, <code>pointermove</code> calls <code>drawStroke</code> again while the canvas has capture and the main button is held. The loop fills gaps between events, remembers the new endpoint, and calls <code>render()</code>.</li></ol>
+<p>Trace one fast horizontal drag. Suppose the last event painted column 2 in row 1, and the next event arrives in column 5 of the same row. The change in columns is 3 and the change in rows is 0. The loop takes three steps and paints columns 3, 4, and 5. For a diagonal, it also advances the row and rounds each position to a whole cell.</p>
+<p>If a captured drag moves outside, <code>cellAt</code> returns <code>null</code> and <code>drawStroke</code> forgets the previous cell. Returning starts a fresh segment. Releasing the pointer ends capture, and <code>lostpointercapture</code> resets <code>previous</code>.</p>
+<h2>Fill, clear, and download</h2>
+<p><strong>Paint.</strong> Selecting the bucket chooses a tool. Pressing the canvas applies it. The press handler calls <code>clearCanvas(grid, selectedColor)</code>, redraws the whole grid, and returns.</p>
+<p><strong>Clear.</strong> The toolbar button asks for confirmation. Accepting calls <code>clearCanvas(grid)</code> with its default transparent value, then <code>render()</code>. Canceling leaves the drawing as it was.</p>
+<p><strong>Download.</strong> The handler creates a temporary link. <code>canvas.toDataURL("image/png")</code> encodes the 16 × 16 image as a URL. The handler supplies <code>pixel-art.png</code> as the filename and activates the link. The checkerboard and hover block belong to the page, so transparent areas in the PNG stay transparent.</p></main><footer><a href="controls.html">← Connect the controls and render the grid</a><a href="tests.html">Check your drawing and understand the project tools →</a></footer></body></html>

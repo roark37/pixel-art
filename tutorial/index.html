@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the pieces fit together | Pixel Art Maker tutorial</title><style>
+*{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
+body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
+h1,h2{font-family:Georgia,serif;line-height:1.18;color:#173f37}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.6rem;margin:2.2rem 0 .6rem}
+a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em/1.5 ui-monospace,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
+li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
+summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
+<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
+<main><h1>How the pieces fit together</h1>
+<p>Imagine clicking one square with the pencil. Which piece of the program knows where you clicked? Which piece remembers the color? Which piece puts it on screen? Those three questions give you a way to read the whole project.</p>
+<h2>Run the drawing app with local Node.js</h2>
+<p>If you are following the course’s Docker setup, skip ahead to <a href="#docker">Run the app in a dev container</a>.</p>
+<p>Open a terminal in the project folder, the one containing <code>package.json</code>. Run these commands on separate lines. The first installs the project’s tools. The second starts Vite, the local server that turns TypeScript into JavaScript for your browser.</p>
+<pre><code>npm install
+npm run dev</code></pre>
+<p>Open <a href="http://localhost:4260/">the drawing app on port 4260</a>. Leave that terminal running while you draw. The tutorial itself opens directly from its folder, even offline.</p>
+<section id="docker">
+<h2>Run the app in a dev container</h2>
+<p>A Docker <strong>image</strong> is a packaged environment. A <strong>container</strong> is a running instance of that image. For this project, Docker runs Node.js and npm inside the container while you edit the project in VS Code and open the app in your usual browser. You can follow this route without installing Node.js on your computer.</p>
+<h3>Read the configuration</h3>
+<p>Open <code>.devcontainer/devcontainer.json</code> in the project. VS Code’s Dev Containers extension reads these settings when you reopen the folder in a container.</p>
+<pre><code>{
+  "name": "Pixel Art Maker",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [4260]
+}</code></pre>
+<ul><li><code>name</code> is the label VS Code displays for the environment.</li><li><code>image</code> selects a prebuilt environment containing Node.js 22 and npm. A Dockerfile would give Docker instructions for building a custom image. This project can use the published image directly.</li><li><code>forwardPorts</code> lets your browser reach port 4260 inside the container. The number matches the port used by the <code>dev</code> script in <code>package.json</code>.</li></ul>
+<h3>Start from a fresh clone</h3>
+<ol><li>Start Docker Desktop. On Linux, a running Docker Engine also works. In VS Code, install the <strong>Dev Containers</strong> extension.</li>
+<li>Open the cloned project folder in VS Code. Choose the folder that contains both <code>package.json</code> and <code>.devcontainer/</code>.</li>
+<li>Open the Command Palette and choose <strong>Dev Containers: Reopen in Container</strong>. On first use, Docker downloads the image if needed, creates the container, and makes your project files available inside it.</li>
+<li>Once VS Code reconnects, open <strong>Terminal → New Terminal</strong>. Run <code>node --version</code>. A result beginning with <code>v22.</code> confirms this terminal can use the configured Node version.</li>
+<li>In that terminal, run the following commands in order:
+<pre><code>npm ci
+npm run dev</code></pre>
+<p>The image supplies Node.js and npm. <code>npm ci</code> installs this app’s own tools, including Vite, from <code>package-lock.json</code>. <code>npm run dev</code> then starts Vite inside the container.</p></li>
+<li>Leave the terminal running and open <a href="http://localhost:4260/">the app on port 4260</a>. If VS Code forwards it to a different local port, use the address shown in its <strong>Ports</strong> panel. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal when you want to stop Vite.</li></ol>
+</section>
+<h2>Follow one click</h2>
+<ol><li><strong>The view</strong> is the page you see. In the project’s <code>index.html</code>, the drawing area is a single canvas. <code>styles.css</code> makes its 16 × 16 pixels large enough to click.</li>
+<li><strong>The controller</strong> connects actions to code. In <code>src/main.ts</code>, a function listens for a press on the canvas, works out its row and column, and asks the engine to paint that cell.</li>
+<li><strong>The model</strong> holds the drawing. In <code>src/engine.ts</code>, painting means updating one entry in an array. Back in the controller, <code>render()</code> reads the array and draws the colored pixels.</li></ol>
+<p>The course calls this arrangement <strong>model–view–controller</strong> (MVC). Two smaller files support it. <code>src/utils.ts</code> converts color values, and <code>src/engine.test.ts</code> checks the model with tiny example drawings.</p>
+<h2>Reading path</h2><ol><li><a href="engine.html">Store a drawing in TypeScript</a></li><li><a href="view.html">Build the page around a 16 × 16 canvas</a></li><li><a href="controls.html">Connect the controls and render the grid</a></li><li><a href="drawing.html">Follow the pointer from hover to download</a></li><li><a href="tests.html">Check your drawing and understand the project tools</a></li></ol>
+</main><footer><a href="engine.html">Store a drawing in TypeScript →</a></footer></body></html>

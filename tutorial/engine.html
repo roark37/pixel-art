@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store a drawing in TypeScript | Pixel Art Maker tutorial</title><style>
+*{box-sizing:border-box}html{background:#f7f6f1;color:#202b30;font:17px/1.65 system-ui,sans-serif}
+body{max-width:51rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+header,footer{border-block-end:1px solid #bdc9c4;padding-bottom:1rem}header{color:#315c50;font-weight:650}
+h1,h2{font-family:Georgia,serif;line-height:1.18;color:#173f37}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.6rem;margin:2.2rem 0 .6rem}
+a,summary{color:#075e50}a:hover{text-decoration-thickness:2px}code,dt{font: .9em/1.5 ui-monospace,monospace}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;padding:1rem;background:#e9efeb;border-left:3px solid #4a7668}pre code{overflow-wrap:normal}
+li,dd{margin-bottom:.65rem}dt{font-weight:700}dd{margin-left:0}aside{background:#fff;border:1px solid #c3d3cb;padding:1rem 1.25rem;margin:2rem 0}
+summary{cursor:pointer}footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;border-block:1px solid #bdc9c4;padding:1rem 0}</style></head>
+<body><header>Pixel Art Maker · <a href="index.html">Tutorial home</a></header>
+<main><h1>Store a drawing in TypeScript</h1>
+<p>Open <code>src/engine.ts</code>. You can understand this entire file with a pencil and a piece of squared paper. Draw a two-by-two square and number both the rows and the columns starting at zero.</p>
+<h2>Give the drawing a type</h2>
+<pre><code>export type Grid = (string | null)[][];</code></pre>
+<p>Read this from the inside out. A single cell can hold a <code>string</code> such as <code>"red"</code>, or <code>null</code>, meaning transparent. The vertical bar means “or.” One pair of square brackets makes an array of cells. The second pair makes an array of rows. <code>type Grid</code> gives that shape a name, and <code>export</code> lets other files import it.</p>
+<h2>Create the rows</h2>
+<pre><code>export function createCanvas(size: number): Grid {
+  const grid: Grid = [];
+  for (let row = 0; row &lt; size; row++) {
+    grid.push(Array(size).fill(null));
+  }
+  return grid;
+}</code></pre>
+<p><code>size: number</code> tells TypeScript what the function accepts. <code>: Grid</code> after the parentheses tells it what the function returns. For <code>createCanvas(2)</code>, the loop runs twice. Each trip builds a fresh row of two empty cells and appends it with <code>push</code>. Having separate rows lets you edit the bottom row independently of the top one.</p>
+<h2>Change one cell, then a whole grid</h2>
+<pre><code>export function paintCell(grid: Grid, row: number, column: number, color: string | null) {
+  grid[row][column] = color;
+}
+
+export function clearCanvas(grid: Grid, color: string | null = null) {
+  for (const row of grid) {
+    row.fill(color);
+  }
+}</code></pre>
+<p><code>grid[row][column]</code> first picks a row, then a cell within that row. Both functions change the grid they receive. A caller can keep using the same grid afterward. The <code>= null</code> in <code>clearCanvas</code> supplies a default value when the caller omits the color.</p>
+<pre><code>const grid = createCanvas(2);
+paintCell(grid, 1, 0, &quot;red&quot;);  // [[null, null], [&quot;red&quot;, null]]
+paintCell(grid, 1, 0, null);   // Erase the bottom-left cell.
+clearCanvas(grid, &quot;blue&quot;);     // Fill both rows with blue.
+clearCanvas(grid);             // Both rows are transparent again.</code></pre><aside><strong>Check your understanding</strong><p>What would change if the first paint call used row 0 and column 1?</p><details><summary>Show answer</summary><p>The red cell would appear in the top-right corner.</p></details></aside></main><footer><a href="index.html">← How the pieces fit together</a><a href="view.html">Build the page around a 16 × 16 canvas →</a></footer></body></html>
