@@ -1,4 +1,4 @@
-import { clearCanvas, createCanvas, paintCell } from "./engine";
+import { applyTool, clearCanvas, createCanvas, type Cell, type Tool } from "./engine";
 import { hexToRgb } from "./utils";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#drawing")!;
@@ -7,7 +7,7 @@ const context = canvas.getContext("2d")!;
 const colorInput = document.querySelector<HTMLInputElement>("#color")!;
 const toolButtons = document.querySelectorAll<HTMLButtonElement>("#tools button");
 const grid = createCanvas(canvas.width);
-let selectedTool = "pencil";
+let selectedTool: Tool = "pencil";
 
 // The checkerboard is a CSS background. Empty pixels stay transparent in the PNG.
 function render() {
@@ -24,7 +24,9 @@ function render() {
 
 for (const button of toolButtons) {
   button.addEventListener("click", () => {
-    selectedTool = button.id;
+    const id = button.id;
+    if (id !== "pencil" && id !== "eraser" && id !== "paint") return;
+    selectedTool = id;
     cursorBlock.hidden = true;
     for (const tool of toolButtons) {
       tool.classList.toggle("selected", tool === button);
@@ -32,7 +34,6 @@ for (const button of toolButtons) {
   });
 }
 
-type Cell = { row: number; column: number };
 let previous: Cell | null = null;
 
 function cellAt(event: PointerEvent): Cell | null {
@@ -62,30 +63,15 @@ function drawStroke(cell: Cell | null) {
     return;
   }
 
-  const color = selectedTool === "eraser" ? null : hexToRgb(colorInput.value);
-  const start = previous ?? cell;
-  const rows = cell.row - start.row;
-  const columns = cell.column - start.column;
-  // Fast drags can skip pointer events. Paint the cells between events too.
-  const steps = Math.max(1, Math.abs(rows), Math.abs(columns));
-  for (let step = 1; step <= steps; step++) {
-    const row = start.row + Math.round(rows * step / steps);
-    const column = start.column + Math.round(columns * step / steps);
-    paintCell(grid, row, column, color);
-  }
+  applyTool(grid, selectedTool, hexToRgb(colorInput.value), cell, previous);
   previous = cell;
   render();
 }
 
 canvas.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
-  if (selectedTool === "paint") {
-    clearCanvas(grid, hexToRgb(colorInput.value));
-    render();
-    return;
-  }
   previous = null;
-  canvas.setPointerCapture(event.pointerId);
+  if (selectedTool !== "paint") canvas.setPointerCapture(event.pointerId);
   drawStroke(cellAt(event));
 });
 
